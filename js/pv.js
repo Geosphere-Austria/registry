@@ -393,7 +393,7 @@ function insertDataProviderList() {
                     GRAPH ?otherGraph {?cl adms:status <http://inspire.ec.europa.eu/registry/status/valid> .}
                 }
                 }
-                GROUP BY ?s ?label ?l1 ?l
+                GROUP BY ?s ?l1 ?l
                 ORDER BY ?label`);
 
     fetch(ENDPOINT + '?query=' + query + '&format=json')
@@ -464,7 +464,7 @@ function showCodelist(uri, cl) {
             ${cl !== 'dataprovider' ? `GRAPH ?dp { OPTIONAL {?pub skos:prefLabel ?pubLabel} OPTIONAL {?pub skos:definition ?pubdef} OPTIONAL {?pub skos:prefLabel ?pubLabel1 . FILTER(lang(?pubLabel1)="${USER_LANG}")}}` : ''}
         }
 
-        GROUP BY ?URI ?Label ?g ?l ?l1 ?p ?p1 ?tit ?tit1 ?desc ?desc1 ?insertDate ?editDate
+        GROUP BY ?URI ?g ?l ?l1 ?p ?p1 ?tit ?tit1 ?desc ?desc1 ?insertDate ?editDate
         ORDER BY ?Label`);
 
     fetch(ENDPOINT + '?query=' + query + '&format=json')
