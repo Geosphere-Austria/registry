@@ -44,27 +44,25 @@
             return '';
         }
 
-        let query = `PREFIX skos:<http://www.w3.org/2004/02/skos/core#>
-        PREFIX dcterms:<http://purl.org/dc/terms/>
-        select distinct ?URI ?Label
-        (GROUP_CONCAT(distinct ?n; separator = '; ') as ?Notation)
-        (GROUP_CONCAT(distinct ?D; separator = '; ') as ?Definition)
-        (GROUP_CONCAT(distinct ?P; separator = '; ') as ?Parents)
-        (GROUP_CONCAT(distinct ?N; separator = '; ') as ?scopeNote)
-        (COALESCE(?Lskos, ?Ldcterms, strafter(str(<§>),'${DOMAIN}/')) as ?title)
-        where { GRAPH ?g {
-        {<§> skos:hasTopConcept ?tc . ?tc skos:narrower* ?URI }
-        UNION {<§> skos:narrower* ?URI }
-        ?URI skos:prefLabel ?Label filter(lang(?Label)="de")
-        optional {?URI skos:notation ?n}
-        optional {?URI skos:definition ?D filter(lang(?D)="de")}
-        optional {?URI skos:scopeNote ?N filter(lang(?N)="de")}
-        optional {?URI skos:broader ?o . ?o skos:prefLabel ?P filter(lang(?P)="de")}
-        optional {<§> skos:prefLabel ?Lskos filter(lang(?Lskos)="de")}
-        optional {<§> dcterms:title ?Ldcterms filter(lang(?Ldcterms)="de")}
-        }}
-        group by ?URI ?Label ?title ?Lskos ?Ldcterms
-        order by ?Label`;
+        let query = `PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+            PREFIX dcterms: <http://purl.org/dc/terms/>
+            SELECT DISTINCT ?URI ?Label
+            (GROUP_CONCAT(DISTINCT ?n; separator = '; ') AS ?Notation)
+            (GROUP_CONCAT(DISTINCT ?D; separator = '; ') AS ?Definition)
+            (GROUP_CONCAT(DISTINCT ?P; separator = '; ') AS ?Parents)
+            (GROUP_CONCAT(DISTINCT ?N; separator = '; ') AS ?scopeNote)
+            (SAMPLE(COALESCE(?Lskos, ?Ldcterms, STRAFTER(STR(<§>), '${DOMAIN}/'))) AS ?title)
+            WHERE { GRAPH ?g {
+                <§> (skos:narrower|^skos:broader)* ?URI . ?URI skos:prefLabel ?Label . FILTER(LANGMATCHES(LANG(?Label), "de"))
+                OPTIONAL { ?URI skos:notation ?n }
+                OPTIONAL { ?URI skos:definition ?D . FILTER(LANGMATCHES(LANG(?D), "de")) }
+                OPTIONAL { ?URI skos:scopeNote ?N . FILTER(LANGMATCHES(LANG(?N), "de")) }
+                OPTIONAL { ?URI skos:broader|^skos:narrower ?o . ?o skos:prefLabel ?P . FILTER(LANGMATCHES(LANG(?P), "de"))}
+                OPTIONAL { <§> skos:prefLabel ?Lskos . FILTER(LANGMATCHES(LANG(?Lskos), "de"))}
+                OPTIONAL { <§> dcterms:title ?Ldcterms . FILTER(LANGMATCHES(LANG(?Ldcterms), "de"))}
+            }}
+            GROUP BY ?URI ?Label
+            ORDER BY ?Label`;
 
         let urlParams = new URLSearchParams(window.location.search);
         let uri
